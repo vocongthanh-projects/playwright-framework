@@ -1,0 +1,57 @@
+{
+  "name": "@ots/playwright-mobile-ts",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Reusable Mobile Playwright (Mobilewright + Playwright Test) TypeScript automation framework — BaseScreen, BaseMobileComponent, cross-platform locators, safe gestures, app lifecycle, evidence redaction, and fixtures.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vocongthanh247/playwright-framework.git",
+    "directory": "playwright-mobile-typescript"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write ."
+  },
+  "peerDependencies": {
+    "@mobilewright/driver-mobilecli": ">=0.0.68",
+    "@mobilewright/test": ">=0.0.68",
+    "@playwright/test": ">=1.60.0",
+    "mobilewright": ">=0.0.68"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@mobilewright/driver-mobilecli": "0.0.68",
+    "@mobilewright/test": "0.0.68",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.7.0",
+    "dotenv": "^16.4.5",
+    "eslint": "^9.15.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-playwright": "^2.1.0",
+    "mobilewright": "0.0.68",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.15.0"
+  }
+}

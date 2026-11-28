@@ -4,7 +4,11 @@
 
 The Java and TypeScript implementations remain independent because their execution models differ. Java uses a small set of Maven modules and capability-oriented packages (`browser`, `locator`, `interaction`, `artifact`); TestNG and Cucumber integrations stay in separate adapter modules. Framework contract tests mirror those package boundaries.
 
-TypeScript keeps the public package surface behind `src/index.ts` and extends Playwright Test through native fixtures. Its source may remain a few focused files while the API is small; split into subdirectories by public capability only when that improves navigation. Do not reproduce Java modules or lifecycle adapters mechanically in TypeScript.
+TypeScript keeps the public package surface behind `src/index.ts` and extends Playwright Test through native fixtures:
+- `playwright-framework-typescript` (`@ots/playwright-core-ts`) targets browser automation (`Page`, `BasePage`, semantic web locators).
+- `playwright-mobile-typescript` (`@ots/playwright-mobile-ts`) targets native/hybrid Android & iOS automation on Mobilewright + Playwright Test (`Screen`, `BaseScreen`, `BaseMobileComponent`, cross-platform locators, bounded gestures, tiered app reset, and `<redacted>` view-tree evidence).
+
+Do not reproduce Java modules or lifecycle adapters mechanically in TypeScript.
 
 Consumer page objects, components, and tests follow the shared portal/module ownership model. Java uses Maven packages with `pages/components/tests`; TypeScript keeps root Playwright fixtures/config and mirrors portal/module ownership under `pages/` and `tests/`. `service` is an API-only term and is not added to UI source trees. See [Consumer Source Layout](CONSUMER_SOURCE_LAYOUT.md).
 

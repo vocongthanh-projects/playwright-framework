@@ -182,9 +182,10 @@ test('saves account', async ({ page }) => {
 ## Takeaways for this repo
 
 - `playwright-framework-java/` (`framework-core`/`framework-testng`/`framework-cucumber-testng`) stays Java + Maven —
-  nothing there changes.
-- `playwright-framework-typescript/` is a separate, independent stack using `@playwright/test` + npm, in its own
-  top-level folder with no shared code or dependencies with `playwright-framework-java/`.
-- The main mental shift going from Java to TypeScript Playwright: **await everything**, and
-  lean on `getByRole`/`getByTestId` + auto-retrying `expect(locator)` assertions instead of
-  building your own locator resolver.
+  independent of TypeScript.
+- `playwright-framework-typescript/` (`@ots/playwright-core-ts`) and `playwright-mobile-typescript/` (`@ots/playwright-mobile-ts`)
+  are separate, independent TypeScript npm stacks using `@playwright/test` (and `mobilewright` for native Android/iOS),
+  each in its own top-level folder with no shared runtime dependencies with Java.
+- The main mental shift going from Java to TypeScript Playwright/Mobilewright: **await everything** (enforced via
+  `@typescript-eslint/no-floating-promises`), import `{ test, expect }` from the project's `fixtures.ts`, and lean on
+  semantic locators + auto-retrying `expect(locator)` assertions.

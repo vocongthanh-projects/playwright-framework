@@ -3,7 +3,9 @@ package vn.ots.qc.web.config;
 import vn.ots.qc.web.browser.BrowserTarget;
 import vn.ots.qc.web.browser.DeviceProfile;
 
+import java.net.URI;
 import java.nio.file.Files;
+import java.util.Locale;
 
 /** Validates a complete execution configuration before Playwright is started. */
 public final class FrameworkConfigValidator {
@@ -27,7 +29,7 @@ public final class FrameworkConfigValidator {
             DeviceProfile.from(config, target);
         }
         if (config.getBoolean("navigation.enabled")) {
-            config.required("navigation.base-url");
+            validateBaseUrl(config.required("navigation.base-url"));
         }
         if (config.getBoolean("storage-state.enabled")) {
             config.required("storage-state.path");
@@ -37,6 +39,28 @@ public final class FrameworkConfigValidator {
             config.required("video.directory");
             positive(config.getInt("video.width"), "video.width");
             positive(config.getInt("video.height"), "video.height");
+        }
+    }
+
+    private static void validateBaseUrl(String rawUrl) {
+        if (rawUrl.toLowerCase(Locale.ROOT).contains("replace-me")) {
+            throw new ConfigurationException("navigation.base-url still contains an unreplaced placeholder");
+        }
+        final URI uri;
+        try {
+            uri = URI.create(rawUrl);
+        } catch (IllegalArgumentException exception) {
+            throw new ConfigurationException("navigation.base-url is not a valid URI: " + rawUrl, exception);
+        }
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+        if (!scheme.equals("http") && !scheme.equals("https")) {
+            throw new ConfigurationException("navigation.base-url must use http or https scheme");
+        }
+        if (uri.getHost() == null || uri.getHost().isBlank()) {
+            throw new ConfigurationException("navigation.base-url must specify a valid host");
+        }
+        if (uri.getRawUserInfo() != null && !uri.getRawUserInfo().isBlank()) {
+            throw new ConfigurationException("navigation.base-url must not embed credentials in URI");
         }
     }
 

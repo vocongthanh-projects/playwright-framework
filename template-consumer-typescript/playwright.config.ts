@@ -1,13 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
+import { loadEnvFiles, optionalEnv, requireEnv } from '@ots/playwright-core-ts';
 
 /**
- * Read environment variables from file.
- * 1. Base config (committed to version control): contains defaults and URLs.
- * 2. Local config (ignored in version control): allows developer overrides.
+ * Thứ tự ưu tiên nạp cấu hình (đồng bộ với `FrameworkConfig` bên Java):
+ *   1. Biến môi trường CLI / CI (cao nhất — không bao giờ bị file ghi đè)
+ *   2. `config-local` (override riêng trên máy dev, đã gitignore)
+ *   3. `config` (giá trị mặc định an toàn được commit)
  */
-dotenv.config({ path: 'config' });
-dotenv.config({ path: 'config-local', override: true });
+loadEnvFiles(['config-local', 'config']);
+
+const navigationEnabled = process.env.NAVIGATION_ENABLED !== 'false';
 
 export default defineConfig({
   testDir: './tests',
@@ -17,7 +19,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [['html', { open: 'never' }], ['list']],
   use: {
-    baseURL: process.env.BASE_URL || 'https://replace-me-with-app-url.example',
+    baseURL: navigationEnabled ? requireEnv('BASE_URL') : optionalEnv('BASE_URL'),
     headless: process.env.HEADLESS !== 'false',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
@@ -32,8 +34,6 @@ export default defineConfig({
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
     },
-    // By convention, local test execution defaults to Chromium and WebKit for fast feedback.
-    // Firefox is enabled in the test matrix when executing in automated CI environments (CI=true).
     ...(process.env.CI
       ? [
           {

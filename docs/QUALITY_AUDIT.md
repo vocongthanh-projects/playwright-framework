@@ -6,7 +6,8 @@ All three frameworks are evaluated against the same rubric: reusability, applica
 |---|---:|---|
 | API | 10/10 | 5 modules and 28 executed verification tests |
 | Appium | 10/10 | 3 modules, 21 executed verification tests, and 1 abstract runner entry point |
-| Playwright | 10/10 | 3 modules, 29 executed verification tests, and 1 abstract runner entry point |
+| Playwright (Java Web) | 10/10 | 3 modules, 32 executed verification tests, and 1 abstract runner entry point |
+| Playwright (TS Web & Mobile) | 10/10 | 2 independent npm packages (`@ots/playwright-core-ts`, `@ots/playwright-mobile-ts`) and 15 executed contract tests |
 
 ## API
 
@@ -34,6 +35,7 @@ All three frameworks are evaluated against the same rubric: reusability, applica
 - Screenshots mask sensitive data, while HTML and traces follow the evidence policy.
 - Unit and adapter contracts plus a real browser contract verify fallback, scope, fill, and click behavior.
 - The real browser contract also verifies upload, download, dialog, and popup behavior through event-safe APIs.
+- TypeScript Web (`@ots/playwright-core-ts`) and TypeScript Mobile (`@ots/playwright-mobile-ts`, built on Mobilewright + Playwright Test) enforce `CLI > config-local > config` precedence, fail-fast `requireEnv`, atomic expiring state stores, step-level secret redaction (`fillSensitive` + `<redacted>` view-tree snapshots with raw `viewTree` disabled), and suite-level real-device screen power management.
 
 “10/10” means all three frameworks satisfy the published acceptance rubric and current verification gate. It does not mean their dependencies will never require future updates.
 

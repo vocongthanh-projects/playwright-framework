@@ -18,5 +18,7 @@ public final class ArtifactPathsTest {
 
         assertEquals(paths.forTest("User / can: login?", "png"),
                 Path.of("target/evidence/user-can-login-20260806-030000-000.png"));
+        assertEquals(paths.forTest("Đăng nhập tài khoản", "png"),
+                Path.of("target/evidence/dang-nhap-tai-khoan-20260806-030000-000.png"));
     }
 }

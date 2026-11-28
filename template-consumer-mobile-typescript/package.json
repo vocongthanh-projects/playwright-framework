@@ -1,0 +1,33 @@
+{
+  "name": "template-consumer-mobile-typescript",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mobile consumer test suite template using Mobilewright + Playwright Test + TypeScript and @ots/playwright-mobile-ts",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "mobilewright test",
+    "test:android": "node scripts/run-mobile.mjs android",
+    "test:ios": "node scripts/run-mobile.mjs ios",
+    "report": "mobilewright show-report",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@ots/playwright-mobile-ts": "^0.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.15.0",
+    "@mobilewright/driver-mobilecli": "0.0.68",
+    "@mobilewright/test": "0.0.68",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.7.0",
+    "eslint": "^9.15.0",
+    "eslint-plugin-playwright": "^2.1.0",
+    "mobilewright": "0.0.68",
+    "typescript": "~5.6.3",
+    "typescript-eslint": "^8.15.0"
+  }
+}

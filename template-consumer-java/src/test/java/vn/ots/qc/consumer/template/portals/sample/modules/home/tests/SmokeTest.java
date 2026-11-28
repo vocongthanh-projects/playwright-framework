@@ -8,7 +8,7 @@ import vn.ots.qc.web.testng.BaseWebTest;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-/** Offline runner contract; it does not navigate to a product site. */
+/** Smoke test offline kiểm tra runner và Page Object mà không cần kết nối tới môi trường thật. */
 public final class SmokeTest extends BaseWebTest {
     @Test
     public void startsBrowserAndUsesConsumerPageObject() {

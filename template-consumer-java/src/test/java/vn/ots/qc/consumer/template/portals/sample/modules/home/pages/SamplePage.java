@@ -7,7 +7,7 @@ import vn.ots.qc.web.locator.WebLocator;
 import vn.ots.qc.web.locator.WebLocators;
 import vn.ots.qc.web.page.BasePage;
 
-/** Neutral example page; replace its locators with application-owned identifiers. */
+/** Page Object mẫu trung lập; thay các locator bên dưới bằng định danh thật của ứng dụng. */
 public final class SamplePage extends BasePage {
     private static final WebLocator HEADING = WebLocator.of(
             "sample.heading", WebLocators.role(AriaRole.HEADING, "Consumer template ready"));

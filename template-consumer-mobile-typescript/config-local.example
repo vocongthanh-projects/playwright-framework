@@ -1,0 +1,9 @@
+# Local developer overrides (gitignored — copy to 'config-local')
+# Device UDID / emulator serial, local APK/IPA path, and test credentials stay out of Git
+MOBILE_PLATFORM=android
+MOBILE_BUNDLE_ID=com.replace-me.sample
+MOBILE_DEVICE_ID=
+MOBILE_APP_PATH=
+MOBILE_REMOTE_SERVER_URL=
+TEST_USERNAME=REPLACE_ME_WITH_TEST_USERNAME
+TEST_PASSWORD=REPLACE_ME_WITH_TEST_PASSWORD

@@ -1,0 +1,4 @@
+# Baseline mobile environment configuration (committed to repository)
+# Replace bundle ID with your application's package/bundle identifier
+MOBILE_PLATFORM=android
+MOBILE_BUNDLE_ID=com.replace-me.sample

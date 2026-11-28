@@ -34,4 +34,19 @@ public final class FrameworkConfigValidatorTest {
         expectThrows(ConfigurationException.class,
                 () -> FrameworkConfigValidator.validate(config, new BrowserTarget("chromium", "")));
     }
+
+    @Test
+    public void rejectsCredentialBearingOrPlaceholderBaseUrl() {
+        FrameworkConfig withCredentials = FrameworkConfig.load().withOverrides(Map.of(
+                "navigation.enabled", "true",
+                "navigation.base-url", "https://admin:secret@portal.example.test"));
+        expectThrows(ConfigurationException.class,
+                () -> FrameworkConfigValidator.validate(withCredentials, new BrowserTarget("chromium", "")));
+
+        FrameworkConfig withPlaceholder = FrameworkConfig.load().withOverrides(Map.of(
+                "navigation.enabled", "true",
+                "navigation.base-url", "https://replace-me-with-app.example"));
+        expectThrows(ConfigurationException.class,
+                () -> FrameworkConfigValidator.validate(withPlaceholder, new BrowserTarget("chromium", "")));
+    }
 }

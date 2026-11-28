@@ -1,0 +1,19 @@
+# Node dependencies
+node_modules/
+
+# Test artifacts, reports, and per-device state store
+test-results/
+mobilewright-report/
+playwright-report/
+blob-report/
+.mobile-state/
+
+# Local sensitive configuration and environment secrets
+config-local
+.env
+.env.local
+.env.*.local
+
+# OS and Editor artifacts
+.DS_Store
+*.log

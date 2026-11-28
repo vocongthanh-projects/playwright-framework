@@ -2,6 +2,8 @@ package vn.ots.qc.web.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -51,14 +53,14 @@ public final class FrameworkConfig {
             if (defaults == null) {
                 throw new ConfigurationException("Classpath resource not found: " + FRAMEWORK_DEFAULTS);
             }
-            merged.load(defaults);
+            merged.load(new InputStreamReader(defaults, StandardCharsets.UTF_8));
         } catch (IOException exception) {
             throw new ConfigurationException("Cannot load " + FRAMEWORK_DEFAULTS, exception);
         }
 
         try (InputStream application = FrameworkConfig.class.getResourceAsStream(APPLICATION_DEFAULTS)) {
             if (application != null) {
-                merged.load(application);
+                merged.load(new InputStreamReader(application, StandardCharsets.UTF_8));
             }
         } catch (IOException exception) {
             throw new ConfigurationException("Cannot load " + APPLICATION_DEFAULTS, exception);
@@ -74,7 +76,7 @@ public final class FrameworkConfig {
                 throw new ConfigurationException("Config file does not exist: " + path);
             }
             try (InputStream override = Files.newInputStream(path)) {
-                merged.load(override);
+                merged.load(new InputStreamReader(override, StandardCharsets.UTF_8));
             } catch (IOException exception) {
                 throw new ConfigurationException("Cannot load config file: " + path, exception);
             }

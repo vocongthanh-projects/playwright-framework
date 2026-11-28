@@ -1,4 +1,6 @@
 # Baseline environment configuration (committed to repository)
-# Replace with your staging or default application URL
+# NAVIGATION_ENABLED=false lets the offline template smoke test run with a data: URL.
+# Set NAVIGATION_ENABLED=true and BASE_URL in config-local or CI variables for real product tests.
+NAVIGATION_ENABLED=false
 BASE_URL=https://replace-me-with-app-url.example
 HEADLESS=true

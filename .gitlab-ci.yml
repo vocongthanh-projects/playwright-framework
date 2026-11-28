@@ -10,6 +10,14 @@ stages:
   - validate
   - notify
 
+source-hygiene:
+  stage: validate
+  image: python:3.12-slim
+  timeout: 3m
+  interruptible: true
+  script:
+    - python3 scripts/check_hygiene.py
+
 java-compile:
   stage: validate
   image: mcr.microsoft.com/playwright/java:v1.63.0-noble
@@ -53,6 +61,27 @@ typescript-compile:
       - .npm/
   script:
     - cd playwright-framework-typescript
+    - npm ci
+    - npm run typecheck
+    - npm run lint
+    - npm run build
+
+mobile-typescript-compile:
+  stage: validate
+  image: node:22-bookworm-slim
+  timeout: 15m
+  interruptible: true
+  variables:
+    CI: "true"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key:
+      files:
+        - playwright-mobile-typescript/package-lock.json
+    paths:
+      - .npm/
+  script:
+    - cd playwright-mobile-typescript
     - npm ci
     - npm run typecheck
     - npm run lint

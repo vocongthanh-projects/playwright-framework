@@ -12,7 +12,9 @@ credential — không bao giờ ngược lại.
 playwright-framework-typescript/
 ├── src/                 # source của package được publish
 │   ├── base-page.ts     # BasePage — extend trong page object của consumer
+│   ├── env.ts            # requireEnv / optionalEnv fail-fast & normalizeUiText
 │   ├── locators.ts       # helper chiến lược locator role/label/text/testId/css
+│   ├── storage-state.ts  # lưu atomic & kiểm tra hạn dùng storageState
 │   ├── fixtures.ts        # re-export test/expect — điểm mở rộng của framework
 │   └── index.ts           # public API barrel (những gì `dist/index.js` expose ra)
 ├── test/                 # contract test CỦA CHÍNH framework (không code sản phẩm, không fixture app)
@@ -85,12 +87,13 @@ your-app-repo/
 
 `config` chứa giá trị dùng chung, an toàn để commit (giống `application.properties` bên Java).
 `config-local` chỉ tồn tại trên máy bạn, không commit — dùng khi cần override giá trị trong
-`config` (BASE_URL trỏ tới môi trường local, credential cá nhân...). `playwright.config.ts` nên
-load cả 2, `config-local` load sau để đè lên `config`:
+`config` (BASE_URL trỏ tới môi trường local, credential cá nhân...). Dùng `loadEnvFiles` của
+framework để giữ đúng thứ tự ưu tiên `CLI/CI env → config-local → config` (không bao giờ ghi đè biến truyền từ CLI):
 
 ```typescript
-dotenv.config({ path: 'config' });
-dotenv.config({ path: 'config-local', override: true });
+import { loadEnvFiles } from '@ots/playwright-core-ts';
+
+loadEnvFiles(['config-local', 'config']);
 ```
 
 ## Cách dùng
@@ -209,7 +212,7 @@ trong `framework-core`/`framework-testng`/`framework-cucumber-testng` bên Java.
 | | `browser.BrowserTargetMatrix` | Resolve ma trận browser/device | — (`projects` + `devices`) |
 | | `browser.DeviceProfile` | Device profile custom | — (`devices['...']` có sẵn) |
 | **Config** | `config.FrameworkConfig` | Config layered, bất biến | — (`process.env`/`dotenv` qua `config`/`config-local`) |
-| | `config.FrameworkConfigValidator` | Validate config trước khi launch | **gap thật** — TS chưa có |
+| | `config.FrameworkConfigValidator` | Validate config trước khi launch | `env.ts` — `requireEnv` / `optionalEnv` (`ConfigurationError`) |
 | | `config.ConfigurationException` | Lỗi config | — (dùng `Error` thường) |
 | **Context/lifecycle** | `context.WebTestContext` | Composition root theo từng test | — (fixture `test`/`page`) |
 | | `testng.BaseWebTest` | Lifecycle TestNG | `fixtures.ts` — `test`/`expect` |
@@ -220,7 +223,7 @@ trong `framework-core`/`framework-testng`/`framework-cucumber-testng` bên Java.
 | | `artifact.EvidenceCollector` | Thu evidence, che field nhạy cảm | — (`screenshot: 'only-on-failure'` có sẵn) |
 | | `artifact.EvidenceBundle` | Gói evidence trả về | — (report HTML tự gộp) |
 | | `artifact.TraceRecorder` | Quản lý trace theo context | — (`trace: 'on-first-retry'` có sẵn) |
-| **Auth** | `auth.StorageStateManager` | Load/lưu storage state, có hạn dùng | **gap thật** — TS có `storageState` option nhưng chưa có cơ chế hạn dùng |
+| **Auth** | `auth.StorageStateManager` | Load/lưu storage state, có hạn dùng | `storage-state.ts` — `isStorageStateValid` / `saveStorageStateAtomically` |
 | **Cucumber** | `cucumber.*` (3 class) | Runner + hook + world cho BDD | **gap thật** — chưa có, xem phần BDD bên dưới |
 
 Phần lớn cột TS là "—" không phải vì thiếu sót, mà vì `@playwright/test` (bên thứ 3) đã làm sẵn

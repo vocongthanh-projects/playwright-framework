@@ -8,21 +8,25 @@ The cross-framework source organization rules are documented in [Framework Sourc
 
 ```text
 framework-playwright/
-├── playwright-framework-java/          # Java + Maven framework (this document)
-│   ├── framework-core/                 # Playwright, locators, lifecycle, configuration, evidence
-│   ├── framework-testng/               # plain TestNG, independent of Cucumber
-│   └── framework-cucumber-testng/      # Cucumber world, hooks, and browser matrix runner
-├── playwright-framework-typescript/    # Playwright + TypeScript framework, independent stack
-├── template-consumer-java/             # independent Java consumer starter
-└── template-consumer-typescript/       # independent TypeScript consumer starter
+├── playwright-framework-java/            # Java + Maven web framework (this document)
+│   ├── framework-core/                   # Playwright, locators, lifecycle, configuration, evidence
+│   ├── framework-testng/                 # plain TestNG, independent of Cucumber
+│   └── framework-cucumber-testng/        # Cucumber world, hooks, and browser matrix runner
+├── playwright-framework-typescript/      # Web Playwright + TypeScript framework (@ots/playwright-core-ts)
+├── playwright-mobile-typescript/         # Mobile Playwright (Mobilewright) + TypeScript framework (@ots/playwright-mobile-ts)
+├── template-consumer-java/               # independent Java web consumer starter
+├── template-consumer-typescript/         # independent TypeScript web consumer starter
+└── template-consumer-mobile-typescript/  # independent TypeScript mobile consumer starter
 ```
 
-The two stacks are kept in separate top-level folders and never share code or dependencies —
-see [`docs/JAVA_VS_TYPESCRIPT.md`](docs/JAVA_VS_TYPESCRIPT.md) for a syntax comparison.
+The stacks are kept in separate top-level folders and do not share runtime dependencies —
+see [`docs/JAVA_VS_TYPESCRIPT.md`](docs/JAVA_VS_TYPESCRIPT.md) for a syntax comparison, and
+[`playwright-mobile-typescript/README.md`](playwright-mobile-typescript/README.md) for mobile Android/iOS usage.
 
 Use the matching starter when creating an application test repository:
-[`template-consumer-java`](template-consumer-java/README.md) or
-[`template-consumer-typescript`](template-consumer-typescript/README.md). Each is an independent
+[`template-consumer-java`](template-consumer-java/README.md),
+[`template-consumer-typescript`](template-consumer-typescript/README.md), or
+[`template-consumer-mobile-typescript`](template-consumer-mobile-typescript/README.md). Each is an independent
 consumer project and is not part of its framework build reactor.
 
 Dependencies flow only from adapters down to core. `framework-core` has no runtime dependency on Cucumber or TestNG.
@@ -209,4 +213,10 @@ cd playwright-framework-java && ./mvnw -Pbrowser-contract clean verify
 
 These commands are for local verification. OTS/FLI source pipelines only typecheck, lint, build, and compile; they do not run browser tests. Run the browser contract suite from the dedicated test infrastructure.
 
-See [architecture](docs/ARCHITECTURE.md) and the [quality audit](docs/QUALITY_AUDIT.md).
+See [architecture](docs/ARCHITECTURE.md), the [quality audit](docs/QUALITY_AUDIT.md), and the [coding & hook examples guide](docs/CODING_AND_HOOK_EXAMPLES.md) (recommended for onboarding — includes Good/Bad examples for Git hooks, ESLint rules, and comments).
+
+After cloning, enable the repository Git hooks once:
+
+```bash
+git config core.hooksPath .githooks
+```

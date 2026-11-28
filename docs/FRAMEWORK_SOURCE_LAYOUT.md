@@ -25,15 +25,16 @@ Each existing Maven module uses Maven's standard roots:
 
 Use the repository's existing group/package namespace (`api`, `mobile`, or `web`) and the capability's responsibility below it. Keep integration adapters such as TestNG and Cucumber in their existing Maven modules. Consumer product code is not placed in framework production packages.
 
-## Playwright TypeScript
+## Playwright TypeScript (Web and Mobile)
 
-The TypeScript framework remains an independent npm package:
+The Web (`playwright-framework-typescript/`) and Mobile (`playwright-mobile-typescript/`) TypeScript frameworks remain independent npm packages so web consumers never pull native mobile dependencies:
 
 ```text
-playwright-framework-typescript/
-├── src/index.ts                 # supported package entry point
-├── src/                         # implementation, grouped by capability when useful
-├── test/                        # framework contract tests at configured testDir
+playwright-framework-typescript/      # @ots/playwright-core-ts (Web)
+playwright-mobile-typescript/         # @ots/playwright-mobile-ts (Android & iOS via Mobilewright)
+├── src/index.ts                      # supported package entry point
+├── src/                              # implementation, grouped by capability when useful
+├── test/                             # framework contract tests at configured testDir
 ├── package.json
 └── playwright.config.ts
 ```

@@ -177,3 +177,4 @@ Ví dụ mẫu nằm tại `pages/sample/home/` và `tests/sample/home/`. Fixtur
 | `npm run test:ui` | Mở giao diện Playwright UI Runner tương tác cao |
 | `npm run report` | Mở báo cáo HTML kết quả kiểm thử |
 | `npm run typecheck` | Soi lỗi kiểu dữ liệu TypeScript mà không chạy test |
+| `npm run lint` | Kiểm tra ràng buộc kiến trúc ESLint (chặn quên `await`, chặn selector inline, chặn import vòng qua `fixtures.ts`) |

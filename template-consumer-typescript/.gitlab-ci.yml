@@ -18,3 +18,4 @@ consumer-typescript:
   script:
     - npm ci
     - npm run typecheck
+    - npm run lint

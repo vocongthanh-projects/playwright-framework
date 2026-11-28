@@ -1,23 +1,21 @@
 import { BasePage, role, text, testId, dynamicLocator } from '@ots/playwright-core-ts';
 
 /**
- * Neutral Sample Page Object demonstrating how consumer pages extend BasePage
- * and utilize framework locator helpers.
+ * Page Object mẫu trung lập minh hoạ cách kế thừa `BasePage` và dùng helper định vị của framework.
+ * Khi khởi tạo dự án thật, thay thế class này bằng các màn hình theo cấu trúc `pages/<portal>/<module>/`.
  */
 export class SamplePage extends BasePage {
   readonly heading = role('heading', { name: 'Sample Application' })(this.page);
 
   /**
-   * dynamicLocator combines candidate locators via Playwright's native Locator.or().
-   * IMPORTANT: Because Locator.or() resolves to any matching element in the DOM (not a procedural
-   * try/catch loop), these represent ALTERNATIVE candidates (e.g. across markup migrations or A/B
-   * experiments) where only ONE candidate should be present/match at any given time to avoid strict
-   * mode ambiguity.
+   * `dynamicLocator` gộp các locator thay thế qua `Locator.or()` gốc của Playwright.
+   * LƯU Ý: Vì `Locator.or()` kiểm tra đồng thời trên DOM chứ không chạy vòng lặp `try/catch`,
+   * tại một thời điểm chỉ nên có DUY NHẤT một candidate khớp để tránh lỗi strict mode ambiguity.
    */
   readonly submitButton = dynamicLocator(
     'sample.submit_button',
     testId('sample-submit-btn'),
-    role('button', { name: 'Submit' })
+    role('button', { name: 'Submit' }),
   )(this.page);
 
   readonly statusMessage = text(/Success/i)(this.page);

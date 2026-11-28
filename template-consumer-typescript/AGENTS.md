@@ -7,3 +7,9 @@ This is a TypeScript consumer starter, not the Playwright framework source. The 
 - Keep environment values and credentials in local or CI secret configuration, never in source control.
 - On GitLab 10, source push pipelines are limited to configuration/dependency checks and compile/package. Run browser suites only through the separately configured test infrastructure or an explicitly requested trigger.
 - Do not publish, deploy, push, or trigger a remote pipeline unless explicitly requested.
+
+<!-- workspace-ai-standard -->
+## Shared coding standard
+
+Follow `.agents/rules/ai-coding-standard.md`, `.agents/rules/no-hardcode-config.md`, and `.agents/rules/ui-mobile-testing-standards.md` as the common baseline for Claude Code, Codex, and Antigravity. Also follow applicable project rules in `.agents/AGENTS.md`, `.agents/rules/`, and deeper `AGENTS.md` files.
+<!-- workspace-ai-standard -->

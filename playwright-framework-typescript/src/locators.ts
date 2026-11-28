@@ -3,9 +3,9 @@ import type { Locator, Page } from '@playwright/test';
 export type LocatorStrategy = (page: Page) => Locator;
 
 /**
- * Priority hierarchy (Playwright docs + community consensus): prefer role/label/text —
- * they resolve against the accessibility tree, so they survive markup/CSS changes without
- * edits. Fall back to testId, then css, only when nothing accessible identifies the element.
+ * Thứ tự ưu tiên chọn locator (theo chuẩn Playwright & đồng bộ với bên Java):
+ * Ưu tiên `role`, `label`, `text` vì chúng bám vào accessibility tree nên bền vững khi đổi
+ * markup/CSS; chỉ lùi về `testId` rồi mới đến `css` khi phần tử không có ngữ nghĩa accessibility.
  */
 export const role =
   (...args: Parameters<Page['getByRole']>): LocatorStrategy =>
@@ -33,25 +33,20 @@ export const css =
     page.locator(selector);
 
 /**
- * Combines two locators that represent genuinely different UI states of the same slot
- * (e.g. an A/B variant or a feature-flagged component) — NOT alternative guesses at the same
- * element. Only one of the two should ever be present in the DOM at a time; if both can match
- * simultaneously, Playwright's strict mode will correctly flag it as ambiguous.
+ * Gộp hai locator đại diện cho hai biến thể UI thật sự khác nhau tại cùng một vị trí
+ * (ví dụ A/B testing hoặc feature flag) — không dùng để đoán mò cùng một phần tử.
+ * Tại một thời điểm chỉ một biến thể được phép xuất hiện trong DOM; nếu cả hai cùng khớp,
+ * strict mode của Playwright sẽ báo lỗi mơ hồ đúng như kỳ vọng.
  */
 export function eitherVariant(a: Locator, b: Locator): Locator {
   return a.or(b);
 }
 
 /**
- * A named locator combining alternative strategies for the same control. Unlike `eitherVariant`,
- * these candidates are different ways to locate one logical element, such as across a markup
- * migration. This is a locator union, not an ordered fallback: strategy order does not determine
- * which match wins. At action/assertion time the union must resolve to one element; if multiple
- * candidates match different elements, Playwright strict mode reports the ambiguity.
- *
- * Resolution uses Playwright's own `Locator.or()` (native auto-waiting, no hand-rolled polling);
- * `name` is attached via `Locator.describe()` so failures and reports show the logical name
- * instead of a raw selector chain. Ensure only one candidate can match at a time.
+ * Gộp các chiến lược định vị thay thế cho cùng một control logic (ví dụ trong lúc chuyển đổi
+ * markup) bằng `Locator.or()` gốc của Playwright (tự động chờ, không tự viết vòng lặp poll).
+ * Lưu ý: đây là phép hợp chứ không phải fallback tuần tự; tại thời điểm thao tác chỉ nên có đúng
+ * một candidate khớp. Tham số `name` gắn qua `Locator.describe()` để report hiện tên logic thay vì selector thô.
  */
 export function dynamicLocator(name: string, ...strategies: LocatorStrategy[]): LocatorStrategy {
   if (strategies.length === 0) {

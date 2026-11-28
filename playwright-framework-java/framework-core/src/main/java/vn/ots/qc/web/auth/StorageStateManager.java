@@ -4,8 +4,10 @@ import com.microsoft.playwright.BrowserContext;
 import vn.ots.qc.web.config.FrameworkConfig;
 
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
@@ -40,14 +42,29 @@ public final class StorageStateManager {
             return;
         }
         Path path = config.requiredPath("storage-state.path");
+        Path tempFile = null;
         try {
             Path parent = path.getParent();
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            context.storageState(new BrowserContext.StorageStateOptions().setIndexedDB(true).setPath(path));
+            Path tempDir = parent != null ? parent : Path.of(".");
+            tempFile = Files.createTempFile(tempDir, path.getFileName().toString() + ".", ".tmp");
+            context.storageState(new BrowserContext.StorageStateOptions().setIndexedDB(true).setPath(tempFile));
+            try {
+                Files.move(tempFile, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tempFile, path, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
-            throw new IllegalStateException("Cannot create storage state directory for: " + path, exception);
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException ignored) {
+                    // Dọn file tạm nếu quá trình ghi hoặc di chuyển gặp lỗi
+                }
+            }
+            throw new IllegalStateException("Cannot persist storage state to: " + path, exception);
         }
     }
 }
