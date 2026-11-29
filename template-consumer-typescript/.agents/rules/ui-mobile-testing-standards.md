@@ -61,8 +61,11 @@ description: Standards for Web & Mobile Playwright automation — assertion inte
   5. **Cross-System Propagation** (when applicable): Multi-system API chain (`A -> B -> C`) or Hybrid (`A [API] <-> B [UI]`).
 - **When a Testcase Cannot Be Automated (Strict Escalation Protocol)**:
   - **Prohibited**: Never bypass CAPTCHA/anti-bot/security controls, never write dummy passing stubs (`expect(true).toBe(true)`), never weaken assertions, and never silently drop an acceptance criterion.
-  - **Classify the exact blocker**:
+  - **Classify the exact blocker (Category + Severity)**:
     - `MANUAL_ONLY`: CAPTCHA, hardware biometrics (FaceID/TouchID), physical camera/GPS sensors, real bank/SMS OTP with no test hook, or subjective visual polish.
     - `NEEDS_TESTABILITY_HOOK`: Missing `data-testid`/`accessibilityId`, missing staging OTP bypass, or missing seed/cleanup API.
     - `BLOCKED_BY_SPEC`: Ambiguous/contradictory AC or missing API/UI contract.
-  - **Document & Report Transparently**: Record clear manual verification steps + concrete Dev/BA unblock request (if applicable), and always report a split summary to QC: **Automated Cases** vs **Manual / Blocked Cases**.
+    - **Severity Decision Rule (`critical` vs `non_critical`)**:
+      - `critical`: Stuck on the **core A–Z happy path** (e.g., cannot authenticate, missing core upstream seed/API, missing critical screen contract) → record via `qa_record_gap` (`severity: 'critical'`) and **STOP immediately to ask Human** before proceeding.
+      - `non_critical`: Stuck only on a **secondary branch, edge case, or partial hook** that does **not** block the A–Z happy path → record via `qa_record_gap` (`severity: 'non_critical'`), **continue full automation → verify → CI/CD**, and report post-run via Bug Triage Hub + Telegram.
+  - **Document & Report Transparently**: Record clear manual verification steps + concrete Dev/BA unblock request (if applicable), and always report a split summary to QC: **Automated Cases** vs **Manual / Blocked Cases** (`Critical` vs `Non-Critical`).
