@@ -3,9 +3,13 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "develop"'
     - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
 
 stages:
   - verify
+  - e2e
+  - notify
 
 consumer-typescript:
   stage: verify
@@ -19,3 +23,40 @@ consumer-typescript:
     - npm ci
     - npm run typecheck
     - npm run lint
+
+macmini-e2e:
+  stage: e2e
+  tags:
+    - macmini
+  before_script:
+    - export PATH="/opt/homebrew/bin:$PATH"
+    - export GITLAB_TOKEN="${GITLAB_TOKEN:-$CI_JOB_TOKEN}"
+  script:
+    - npm ci
+    - npx playwright test
+  after_script:
+    - export PATH="/opt/homebrew/bin:$PATH"
+    - BRIDGE_DIR="${QA_TRIAGE_BRIDGE_DIR:-/Users/Shared/qa-plane-bridge}"
+    - DATA_DIR="${QA_TRIAGE_DATA_DIR:-/Users/Shared/qa-triage}"
+    - |
+      if [ -f "$BRIDGE_DIR/dist/triage.js" ] && [ -f "playwright-report/results.json" ]; then
+        node --input-type=module -e '
+          import { parsePlaywrightJsonReport } from "'"$BRIDGE_DIR"'/dist/parsers/playwright-json.js";
+          import { ingestRunsIntoTriage } from "'"$BRIDGE_DIR"'/dist/triage.js";
+          const run = parsePlaywrightJsonReport("web-suite", { type: "web", framework: "framework-playwright", root: ".", rules: [], verifyCmd: "", runCmd: "", reportFormat: "playwright-json", reportPath: "playwright-report/results.json" }, "playwright-report/results.json");
+          ingestRunsIntoTriage("'"$DATA_DIR"'/triage-store.json", "'"$DATA_DIR"'/index.html", [run], {
+            branch: process.env.CI_COMMIT_REF_NAME,
+            commitSha: process.env.CI_COMMIT_SHA,
+            pipelineUrl: process.env.CI_PIPELINE_URL
+          });
+        ' || true
+      fi
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $RUN_E2E == "true"'
+    - when: never
+  artifacts:
+    when: always
+    paths:
+      - playwright-report/
+      - test-results/
+    expire_in: 7 days
