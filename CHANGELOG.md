@@ -4,6 +4,17 @@ All notable changes to `framework-playwright` (`@ots/playwright-core-ts`, `@ots/
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-02
+
+### Added
+- **Resilient Web Navigation (`gotoUntilReady` & `transitionUntilReady`)**:
+  - Added `gotoUntilReady` and `transitionUntilReady` to `BasePage` in `@ots/playwright-core-ts` (`playwright-framework-typescript`) and `vn.ots.qc.web.page.BasePage` (`playwright-framework-java`) to automatically recover from stuck/spinning Web page transitions via up to 3 `page.reload()` attempts before raising `[NAVIGATION_TIMEOUT_AFTER_RELOADS]` with runner/target-server saturation diagnostics.
+- **Hardcoded Timeout Guard (`no-hardcoded-timeout-override`)**:
+  - Extended `assertConsumerSourceStandards()` in `@ots/playwright-core-ts` and `.agents/rules/ui-testing-standards.md` to forbid per-call `{ timeout: <ms> }` overrides on UI navigation/locator/assertion calls in consumer pages and specs.
+
+### Consumer Upgrade Notes
+- Update `@ots/playwright-core-ts` / `@ots/playwright-mobile-ts` to `^1.3.0` (or `1.3.0` in Java `pom.xml`) and replace inline navigation `{ timeout }` overrides with `gotoUntilReady()` / `transitionUntilReady()`.
+
 ## [1.2.0] - 2026-12-02
 
 ### Security

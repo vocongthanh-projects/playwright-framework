@@ -251,7 +251,7 @@ test('createPage, redactLogText, resolveApiProxy, pollUntil, BaseApiClient, and 
     fs.mkdirSync(path.join(tmpConsumer, 'tests'), { recursive: true });
     fs.writeFileSync(
       path.join(tmpConsumer, 'tests', 'bad.spec.ts'),
-      `import { test } from '@playwright/test';\ntest('bad', async ({ page }) => {\n  await page.getByText('x').click();\n  await page.waitForTimeout(500);\n});\n`,
+      `import { test } from '@playwright/test';\ntest('bad', async ({ page }) => {\n  await page.getByText('x').click();\n  await page.waitForTimeout(500);\n  await page.waitForURL('/home', { timeout: 15000 });\n});\n`,
       'utf-8',
     );
     const violations = auditConsumerSourceStandards({ projectRoot: tmpConsumer });
@@ -259,9 +259,54 @@ test('createPage, redactLogText, resolveApiProxy, pollUntil, BaseApiClient, and 
       'missing-step-comment-in-spec',
       'no-direct-runner-import-in-spec',
       'no-fixed-wait-timeout',
+      'no-hardcoded-timeout-override',
       'no-inline-selector-in-spec',
     ]);
   } finally {
     fs.rmSync(tmpConsumer, { recursive: true, force: true });
+  }
+
+  // 7. BasePage.gotoUntilReady recovers automatically via reload and fails clearly after maxReloads
+  let flakyHits = 0;
+  const flakyServer = http.createServer((req, res) => {
+    if (req.url === '/flaky') {
+      flakyHits += 1;
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end(flakyHits >= 3 ? '<h1 id="ready">Loaded</h1>' : '<div id="spinner">Loading...</div>');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end('<div id="hung">Forever spinning...</div>');
+  });
+  await new Promise<void>((resolve) => flakyServer.listen(0, '127.0.0.1', resolve));
+  const flakyPort = (flakyServer.address() as import('node:net').AddressInfo).port;
+
+  try {
+    class FlakyAppPage extends BasePage {
+      readonly readyHeading = this.page.locator('#ready');
+    }
+    const flakyPage = createPage(FlakyAppPage);
+    await flakyPage.gotoUntilReady(`http://127.0.0.1:${flakyPort}/flaky`, {
+      readyCheck: async () => {
+        if ((await flakyPage.readyHeading.count()) === 0) {
+          throw new Error('Not ready yet');
+        }
+      },
+      maxReloads: 3,
+    });
+    expect(flakyHits).toBe(3);
+
+    await expect(
+      flakyPage.gotoUntilReady(`http://127.0.0.1:${flakyPort}/always-hung`, {
+        readyCheck: async () => {
+          if ((await flakyPage.readyHeading.count()) === 0) {
+            throw new Error('Still spinning');
+          }
+        },
+        maxReloads: 2,
+      }),
+    ).rejects.toThrow(/\[NAVIGATION_TIMEOUT_AFTER_RELOADS\]/);
+  } finally {
+    await new Promise<void>((resolve) => flakyServer.close(() => resolve()));
   }
 });

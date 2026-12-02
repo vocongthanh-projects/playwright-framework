@@ -1,4 +1,9 @@
-export { BaseUiObject, BaseComponent, BasePage } from './base-page';
+export {
+  BaseUiObject,
+  BaseComponent,
+  BasePage,
+  type NavigationRecoveryOptions,
+} from './base-page';
 export { currentTestInfo, step } from './step';
 export { attachLog, logger, redactLogText, type LogLevel } from './logger';
 export { pollUntil, type PollOptions } from './wait';

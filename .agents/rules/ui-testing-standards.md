@@ -42,16 +42,17 @@ description: Standards for Web & Mobile UI automation — assertion integrity, P
     - `TESTID-ĐỀ-NGHỊ`: Proposed `data-testid` following formula; keep test **enabled** (fails loudly until Dev attaches it) and list in `docs/testid-requests/<module>.md`.
     - `DATA-TBD`: Guard with `test.skip(true, 'DATA-TBD: ...')` referencing exact missing `.env.example` key/channel — **never invent fake `.env` variable names**.
     - `ENDPOINT-TBD`: Mark `test.fixme(true, 'ENDPOINT-TBD: ...')` so unintercepted routes never produce a false green.
-- **In-App Click Navigation & Portal / Module Isolation**:
-  - Only the initial entry point of a test uses `open()` / `goto()`. All subsequent navigation inside the app MUST click real UI navigation elements (`Sidebar`, `Tab`, `Menu`, `Button`) — never jump mid-test via `page.goto()`, which can pass on routes unreachable by real users.
+- **In-App Click Navigation, Resilient Web Transitions & Portal / Module Isolation**:
+  - Only the initial entry point of a test uses `open()` / `gotoUntilReady()`. All subsequent navigation inside the app MUST click real UI navigation elements (`Sidebar`, `Tab`, `Menu`, `Button`) — never jump mid-test via `page.goto()`, which can pass on routes unreachable by real users.
+  - **Mandatory Resilient Web Navigation (`gotoUntilReady` / `transitionUntilReady` — Web Only)**: Normal element interactions rely on Playwright's built-in auto-waiting, whereas Web page loads and SPA route transitions can spin indefinitely when a CI runner has many concurrent workers, low CPU/RAM, or target-server OOM/lag. Always use `BasePage.gotoUntilReady(...)` (for initial URL entry) and `BasePage.transitionUntilReady(...)` (for click-triggered route transitions such as Login submit or Sidebar navigation): they verify destination readiness immediately with zero extra delay on healthy runs, attempt up to **3 automatic `page.reload()` (`F5`) recoveries** if the transition hangs, and fail with `[NAVIGATION_TIMEOUT_AFTER_RELOADS]` so QC/DevOps can distinguish worker/server saturation from functional bugs.
   - Follow `docs/CONSUMER_SOURCE_LAYOUT.md`: organize by `portal` and `module`; split multi-tab screens into frame Page + `tabs/*Tab.ts` instead of "God Pages/Screens", and place cross-module/cross-portal journeys in `workflows/<workflow>/`.
 
 ## 3. Session Lifecycle, Concurrency & Real Device Safety
 - **Authenticate Once, Never in `beforeEach`**:
   - Do not repeat UI login sequences inside `beforeEach` or embed fragile UI logout click-chains inside generic hooks. Use Playwright `setup` projects + expiring `storageState` (Web) or `appReset: 'relaunch'` + atomic `DeviceStateStore` (Mobile), reserving clean contexts / `clear-data` (run as `teardown` of `setup` on mobile so `@guest` never wipes active session mid-run) for `@guest` and authentication specs.
-- **Mobile Hardware Serialization & No `Promise.all` UI Dispatch**:
+- **Mobile Hardware Serialization, Zero Hardcoded Timeouts & No `Promise.all` UI Dispatch**:
   - Never send concurrent UI actions (`Promise.all([tap(...), fill(...)])`) to a single mobile device. Keep `workers: 1` unless each worker is isolated on a distinct `deviceId` and forwarding port.
-  - Never use fixed `waitForTimeout` / `Thread.sleep`; rely on auto-retrying `expect(locator)` assertions and bounded condition waits (`pollUntil` / `BoundedPoller`).
+  - Never use fixed `waitForTimeout` / `Thread.sleep`, and **never** scatter inline `{ timeout: <ms> }` overrides onto `goto`, `waitForURL`, `waitFor`, `toHaveURL`, or `toBeVisible` in consumer specs/pages to work around lag (configure base timeouts centrally in `playwright.config.ts` / `framework.properties` only, and use `gotoUntilReady` / `transitionUntilReady` for Web route transitions; rely on `pollUntil` / `BoundedPoller` for non-UI async backend jobs).
 - **Real Device Screen Power Management Rule**:
   - Physical devices plugged into lab hosts 24/7 must wake/unlock before execution (`wakeDeviceScreenSafely`) and lock/turn off the screen ONCE at suite completion via `globalTeardown` (`MOBILE_LOCK_ON_FINISH=true` / `lockScreenOnFinish`) — never between individual tests — to prevent battery swelling, thermal throttling, and screen burn-in.
 - **Mobile Failure Evidence Boundaries**:

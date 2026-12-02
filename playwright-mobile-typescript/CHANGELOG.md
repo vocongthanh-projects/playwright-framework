@@ -3,6 +3,11 @@
 All notable changes to `@ots/playwright-mobile-ts` are documented in this file.
 Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-02
+
+### Changed
+- Synced monorepo release version (`1.3.0`) and shared `ui-testing-standards.md` rule prohibiting inline `{ timeout: <ms> }` overrides in consumer specs and screens.
+
 ## [1.2.0] - 2026-12-02
 
 ### Security

@@ -3,6 +3,12 @@
 All notable changes to `@ots/playwright-core-ts` are documented in this file.
 Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-02
+
+### Added
+- **`BasePage.gotoUntilReady()` & `BasePage.transitionUntilReady()` (`base-page.ts`)**: Zero-overhead primary Web navigation/transition verification with automatic `page.reload()` recovery (default `maxReloads = 3`, optional `abortReloadIf` early-exit) and `[NAVIGATION_TIMEOUT_AFTER_RELOADS]` diagnostics when CI workers or target servers are saturated.
+- **`no-hardcoded-timeout-override` (`standards-guard.ts`)**: Static source check rejecting inline `{ timeout: <ms> }` overrides on Playwright navigation, locator, and assertion calls in consumer specs/pages.
+
 ## [1.2.0] - 2026-12-02
 
 ### Security

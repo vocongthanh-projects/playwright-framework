@@ -15,7 +15,8 @@ export interface StandardsViolation {
     | 'no-inline-selector-in-spec'
     | 'no-direct-runner-import-in-spec'
     | 'missing-step-comment-in-spec'
-    | 'no-fixed-wait-timeout';
+    | 'no-fixed-wait-timeout'
+    | 'no-hardcoded-timeout-override';
   file: string;
   line: number;
   detail: string;
@@ -26,6 +27,8 @@ const INLINE_SELECTOR_RE =
 const DIRECT_RUNNER_IMPORT_RE =
   /^\s*import\s+(?!type\b)[^;]*from\s+['"](?:@playwright\/test|@mobilewright\/test)['"]/;
 const FIXED_WAIT_RE = /\.\s*waitForTimeout\s*\(/;
+const HARDCODED_TIMEOUT_OVERRIDE_RE =
+  /\.\s*(?:goto|reload|waitForURL|waitForLoadState|waitFor|toBeVisible|toBeHidden|toBeEnabled|toHaveURL|toContainText|toHaveText|click|fill)\s*\([^{;\n]*\{\s*(?:[^{}]*,\s*)?timeout\s*:\s*\d/;
 const STEP_ONE_COMMENT_RE = /\/\/\s*step\s+1\s*[—–-]/;
 
 function walkTsFiles(dirPath: string): string[] {
@@ -107,6 +110,15 @@ export function auditConsumerSourceStandards(
             detail: 'Replace `waitForTimeout` with auto-retrying assertions or bounded condition waits',
           });
         }
+        if (HARDCODED_TIMEOUT_OVERRIDE_RE.test(lineText)) {
+          violations.push({
+            rule: 'no-hardcoded-timeout-override',
+            file: relFile,
+            line: lineNo,
+            detail:
+              'Do not scatter inline `{ timeout: <ms> }` on UI navigation/locator calls; configure base timeouts in `playwright.config.ts` and use `BasePage.gotoUntilReady` / `transitionUntilReady` for Web page transitions',
+          });
+        }
       });
     }
   }
@@ -122,6 +134,15 @@ export function auditConsumerSourceStandards(
             file: relFile,
             line: idx + 1,
             detail: 'Replace `waitForTimeout` with auto-retrying assertions or bounded condition waits',
+          });
+        }
+        if (HARDCODED_TIMEOUT_OVERRIDE_RE.test(lineText)) {
+          violations.push({
+            rule: 'no-hardcoded-timeout-override',
+            file: relFile,
+            line: idx + 1,
+            detail:
+              'Do not scatter inline `{ timeout: <ms> }` on UI navigation/locator calls; configure base timeouts in `playwright.config.ts` and use `BasePage.gotoUntilReady` / `transitionUntilReady` for Web page transitions',
           });
         }
       });

@@ -6,7 +6,7 @@
     <parent>
         <groupId>vn.ots.qc.web</groupId>
         <artifactId>playwright-framework</artifactId>
-        <version>1.2.0</version>
+        <version>1.3.0</version>
     </parent>
     <artifactId>framework-core</artifactId>
     <name>Playwright Framework Core</name>
