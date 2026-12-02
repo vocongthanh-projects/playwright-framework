@@ -3,6 +3,12 @@
 All notable changes to `@ots/playwright-mobile-ts` are documented in this file.
 Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Security
+- Exported reusable GitLab CI secret scanning template (`/ci/security.gitlab-ci.yml`) and `.gitleaks.toml` (mandatory redacted MR/push diff scan via Gitleaks + optional local pre-commit check).
+- Updated `template-consumer-mobile-typescript` to inherit `secret-scan` from `ref: 'v1.2.0'`.
+
 ## [1.1.1] - 2026-12-02
 
 ### Added

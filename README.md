@@ -89,7 +89,7 @@ Event listeners are always registered before the trigger action. Download destin
 <dependency>
     <groupId>vn.ots.qc.web</groupId>
     <artifactId>framework-testng</artifactId>
-    <version>1.1.1</version>
+    <version>1.2.0</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -112,7 +112,7 @@ Every method gets a separate `WebTestContext`. `@AfterMethod(alwaysRun = true)` 
 <dependency>
     <groupId>vn.ots.qc.web</groupId>
     <artifactId>framework-cucumber-testng</artifactId>
-    <version>1.1.1</version>
+    <version>1.2.0</version>
     <scope>test</scope>
 </dependency>
 ```

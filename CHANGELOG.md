@@ -4,6 +4,17 @@ All notable changes to `framework-playwright` (`@ots/playwright-core-ts`, `@ots/
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-02
+
+### Security
+- **Reusable Mandatory CI Secret Scanning Gate (`ci/security.gitlab-ci.yml` + `.gitleaks.toml`)**:
+  - Added `secret-scan` (`zricethezav/gitleaks:v8.24.0`, `allow_failure: false`, `--redact`) scanning commit diffs on Merge Requests and pushes without full-history CI overhead.
+  - Consumer repositories inherit the exact versioned gate via GitLab CI `include: project: 'qc-quality-control/framework-playwright'`, `ref: 'v1.2.0'`, `file: '/ci/security.gitlab-ci.yml'`.
+  - Updated `.githooks/pre-commit` to run optional early local `gitleaks` staged scanning when installed locally.
+
+### Consumer Upgrade Notes
+- Update `@ots/playwright-core-ts` / `@ots/playwright-mobile-ts` to `^1.2.0` (or `1.2.0` in Java `pom.xml`) and reference `ref: 'v1.2.0'` in `.gitlab-ci.yml` `include:`.
+
 ## [1.1.1] - 2026-12-02
 
 ### Added

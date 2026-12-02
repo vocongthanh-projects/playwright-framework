@@ -1,3 +1,6 @@
+include:
+  - local: '/ci/security.gitlab-ci.yml'
+
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -100,6 +103,7 @@ java-publish:
   image: mcr.microsoft.com/playwright/java:v1.63.0-noble
   timeout: 15m
   needs:
+    - secret-scan
     - source-hygiene
     - java-compile
   variables:
@@ -125,6 +129,7 @@ typescript-publish:
   image: mcr.microsoft.com/playwright:v1.64.1-noble
   timeout: 15m
   needs:
+    - secret-scan
     - source-hygiene
     - typescript-compile
   variables:
@@ -155,6 +160,7 @@ mobile-typescript-publish:
   image: mcr.microsoft.com/playwright:v1.64.1-noble
   timeout: 15m
   needs:
+    - secret-scan
     - source-hygiene
     - mobile-typescript-compile
   variables:

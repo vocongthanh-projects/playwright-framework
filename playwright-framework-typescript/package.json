@@ -1,6 +1,6 @@
 {
   "name": "@ots/playwright-core-ts",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Reusable Playwright + TypeScript automation framework (BasePage, locator strategies, fixtures) \u2014 sibling to the Java framework modules. Consumer apps own page objects, tests, and product locators.",
   "repository": {
     "type": "git",
