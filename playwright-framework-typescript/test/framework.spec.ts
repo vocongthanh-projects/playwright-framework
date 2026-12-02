@@ -9,6 +9,7 @@ import { logger, redactLogText } from '../src/logger';
 import { auditConsumerSourceStandards } from '../src/standards-guard';
 import { step } from '../src/step';
 import { pollUntil } from '../src/wait';
+import { standardReporters } from '../src/reporting';
 import {
   ConfigurationError,
   loadEnvFiles,
@@ -309,4 +310,12 @@ test('createPage, redactLogText, resolveApiProxy, pollUntil, BaseApiClient, and 
   } finally {
     await new Promise<void>((resolve) => flakyServer.close(() => resolve()));
   }
+});
+
+test('standardReporters emits list, html, json, junit outputs under the report directory', async () => {
+  const reporters = standardReporters({ reportDir: 'out-report' });
+  const names = reporters.map(([name]) => name);
+  expect(names).toEqual(expect.arrayContaining(['list', 'html', 'json', 'junit']));
+  const junit = reporters.find(([name]) => name === 'junit');
+  expect(junit?.[1]).toEqual({ outputFile: 'out-report/junit.xml' });
 });

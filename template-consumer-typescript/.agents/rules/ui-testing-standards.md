@@ -111,3 +111,10 @@ description: Standards for Web & Mobile UI automation — assertion integrity, P
       - `critical`: Stuck on the **core A–Z happy path** (e.g., cannot authenticate, missing core upstream seed/API, missing critical screen contract) → record via `qa_record_gap` (`severity: 'critical'`) and **STOP immediately to ask Human** before proceeding.
       - `non_critical`: Stuck only on a **secondary branch, edge case, or partial hook** that does **not** block the A–Z happy path → record via `qa_record_gap` (`severity: 'non_critical'`), **continue full automation → verify → CI/CD**, and report post-run via Bug Triage Hub + Telegram.
   - **Document & Report Transparently**: Record clear manual verification steps + concrete Dev/BA unblock request (if applicable), and always report a split summary to QC: **Automated Cases** vs **Manual / Blocked Cases** (`Critical` vs `Non-Critical`).
+
+## 7. Standard Test Reporting (JUnit XML + Allure)
+- **Always use the framework reporter set** — never hand-roll `reporter: [...]` in consumer config:
+  - TypeScript Web/Mobile: `reporter: standardReporters()` from `@ots/playwright-core-ts` / `@ots/playwright-mobile-ts` (list + html + json + **junit XML** + **Allure**); add `allure-playwright` and `allure` as dev dependencies.
+  - Java (Web/API/Appium): keep surefire JUnit XML and the Allure TestNG integration (`framework-allure` for API, `allure-testng` for Web/Appium).
+- **CI must publish both**: `artifacts:reports:junit` (GitLab "Tests" tab shows every case pass/fail) and the generated Allure HTML (`npx allure@3 generate allure-results --output allure-report`) as artifacts `when: always`.
+- **Read CI failures by category before debugging tests**: the Telegram failure breakdown separates security gate, source standards, build/dependency, test-environment config, test cases and runner/target infra. Only the "Test cases" category means the scripts executed and assertions failed (product bug or script bug — triage via Allure/Test report).

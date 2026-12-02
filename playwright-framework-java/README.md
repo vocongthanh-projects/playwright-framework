@@ -35,7 +35,7 @@ Sau đó thêm dependency vào `pom.xml` của dự án consumer:
 <dependency>
     <groupId>vn.ots.qc.web</groupId>
     <artifactId>framework-testng</artifactId>
-    <version>1.3.0</version>
+    <version>1.4.0</version>
     <scope>test</scope>
 </dependency>
 <!-- hoặc framework-cucumber-testng cho BDD -->

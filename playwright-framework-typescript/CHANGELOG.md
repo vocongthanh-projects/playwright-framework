@@ -3,6 +3,11 @@
 All notable changes to `@ots/playwright-core-ts` are documented in this file.
 Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-02
+
+### Added
+- `standardReporters()` exported from the package root (list/html/json/junit/allure).
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

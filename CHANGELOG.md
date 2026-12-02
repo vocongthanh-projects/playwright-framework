@@ -4,6 +4,17 @@ All notable changes to `framework-playwright` (`@ots/playwright-core-ts`, `@ots/
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-02
+
+### Added
+- **`standardReporters()` (`reporting.ts`)**: one-call reporter set (`list`, `html`, `json`, `junit` XML, optional `allure-playwright`) so every consumer publishes GitLab "Tests" tab data and an Allure report. `allure-playwright` is an optional peer dependency.
+### Added
+- **Failure breakdown in CI notifications (`scripts/notify_telegram.py`)**: GitLab failure messages now separate root causes (security gate, source standards, build/dependency, test-environment config, test cases, runner/target infra) per job, including downstream child pipelines, plus test totals and links to the GitLab Test report and job artifacts. Best-effort: any API error falls back to the plain message.
+- **Java templates**: `template-consumer-java` adds `allure-testng` (test scope).
+
+### Consumer Upgrade Notes
+- Update to `^1.4.0`, use `reporter: standardReporters()` in `playwright.config.ts`, and add `allure-playwright` + `allure` dev dependencies to get HTML reports.
+
 ## [1.3.0] - 2026-12-02
 
 ### Added

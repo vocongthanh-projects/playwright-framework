@@ -1,7 +1,7 @@
 {
   "name": "@ots/playwright-core-ts",
-  "version": "1.3.0",
-  "description": "Reusable Playwright + TypeScript automation framework (BasePage, locator strategies, fixtures) \u2014 sibling to the Java framework modules. Consumer apps own page objects, tests, and product locators.",
+  "version": "1.4.0",
+  "description": "Reusable Playwright + TypeScript automation framework (BasePage, locator strategies, fixtures) — sibling to the Java framework modules. Consumer apps own page objects, tests, and product locators.",
   "repository": {
     "type": "git",
     "url": "https://github.com/vocongthanh247/playwright-framework.git",
@@ -27,12 +27,14 @@
     "format": "prettier --write ."
   },
   "peerDependencies": {
-    "@playwright/test": ">=1.60.0"
+    "@playwright/test": ">=1.60.0",
+    "allure-playwright": ">=3.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",
     "@playwright/test": "^1.64.1",
     "@types/node": "^22.7.0",
+    "allure-playwright": "^3.15.0",
     "dotenv": "^16.4.5",
     "eslint": "^9.15.0",
     "eslint-config-prettier": "^9.1.0",
@@ -40,5 +42,10 @@
     "prettier": "^3.3.3",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.15.0"
+  },
+  "peerDependenciesMeta": {
+    "allure-playwright": {
+      "optional": true
+    }
   }
 }

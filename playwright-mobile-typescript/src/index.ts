@@ -74,6 +74,7 @@ export {
   type ApiRequestOptions,
   type PollOptions,
 } from './api-and-wait.js';
+export { standardReporters, type StandardReportersOptions } from './reporting.js';
 
 export {
   DeviceStateStore,

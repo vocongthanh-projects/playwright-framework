@@ -7,6 +7,7 @@ export {
 export { currentTestInfo, step } from './step';
 export { attachLog, logger, redactLogText, type LogLevel } from './logger';
 export { pollUntil, type PollOptions } from './wait';
+export { standardReporters, type StandardReportersOptions } from './reporting';
 export {
   BaseApiClient,
   createApiFixture,

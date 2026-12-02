@@ -1,6 +1,6 @@
 include:
   - project: 'qc-quality-control/framework-playwright'
-    ref: 'v1.3.0'
+    ref: 'v1.4.0'
     file: '/ci/security.gitlab-ci.yml'
 
 workflow:
