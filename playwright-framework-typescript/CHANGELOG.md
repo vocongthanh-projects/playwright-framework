@@ -1,0 +1,30 @@
+# Changelog — `@ots/playwright-core-ts`
+
+All notable changes to `@ots/playwright-core-ts` are documented in this file.
+Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.1] - 2026-12-02
+
+### Added
+- Automated GitLab NPM Package Registry publishing on annotated `v*` Git tags via `CI_JOB_TOKEN`.
+- Bundled `CHANGELOG.md` and `README.md` in published package `"files"`.
+- Synced shared `Semantic Versioning, CHANGELOG.md & Release Tag Notes` rule.
+
+## [1.1.0] - 2026-12-02
+
+### Added
+- **`BaseComponent` & `this.step()` (`step.ts`, `base-page.ts`)**: Built-in Playwright `test.step()` narrative wrapper (`<ClassName>: <hành động tiếng Việt>`) for `BasePage` and reusable dialogs/drawers/menus (`BaseComponent`).
+- **`ApiHelper` & `api` Fixture (`api.ts`, `fixtures.ts`)**: Typed HTTP client wrapper over Playwright `APIRequestContext` for fast API-assisted test seeding, state verification, and idempotent cleanup.
+- **`pollUntil()` (`wait.ts`)**: Bounded async condition poller with configurable interval/timeout to eliminate `waitForTimeout`.
+- **`StructuredLogger` (`logger.ts`)**: Redacted structured event logger for framework diagnostics.
+- **`assertConsumerSourceStandards()` (`standards-guard.ts`)**: Zero-dependency static source verifier enforcing consumer `fixtures.ts` imports, zero raw selectors in specs, zero `waitForTimeout`, and mandatory `// step N —` Vietnamese step narratives.
+
+### Consumer Upgrade Notes
+- Bump dependency `"@ots/playwright-core-ts": "^1.1.1"` in consumer `package.json`.
+- Optional recommended script in consumer `package.json`:
+  `"check:standards": "node -e \"require('@ots/playwright-core-ts').assertConsumerSourceStandards({ projectRoot: process.cwd() })\""`
+
+## [0.1.0] - 2026-10-20
+
+### Added
+- Initial TypeScript Web Playwright framework (`BasePage`, `dynamicLocator`, `ElementActions`, `BrowserEvents`, `loadConfig`, `Actor`, and base fixtures).

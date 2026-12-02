@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to `framework-playwright` (`@ots/playwright-core-ts`, `@ots/playwright-mobile-ts`, and `vn.ots.qc.web:playwright-framework`) are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.1.1] - 2026-12-02
+
+### Added
+- **GitLab Package Registry CI Publishing (`publish` stage on Git tags)**: Pushing an annotated `v*` tag to GitLab automatically publishes `@ots/playwright-core-ts` and `@ots/playwright-mobile-ts` to GitLab NPM Package Registry and deploys `vn.ots.qc.web:playwright-framework` modules to GitLab Maven Package Registry via `CI_JOB_TOKEN`.
+- **CHANGELOG & SemVer Governance**: Added root and package-level `CHANGELOG.md` files (bundled into npm tarballs via `package.json` `"files"`) and enforced the shared `Semantic Versioning, CHANGELOG.md & Release Tag Notes` rule in `.agents/rules/ai-coding-standard.md`.
+
+### Consumer Upgrade Notes
+- Update `@ots/playwright-core-ts` / `@ots/playwright-mobile-ts` to `^1.1.1` in `package.json` (or `1.1.1` in Java `pom.xml`).
+
+## [1.1.0] - 2026-12-02
+
+### Added
+- **`@ots/playwright-core-ts` (`playwright-framework-typescript`)**:
+  - `BasePage.step()` & `BaseComponent` (`step.ts`) wrapping every Page/Component action in Vietnamese Playwright reporter narratives (`PageName: <mô tả>`).
+  - `ApiHelper` (`api.ts`) and `api` fixture for API-assisted test data seeding, verification, and idempotent teardown.
+  - `pollUntil()` (`wait.ts`) bounded condition poller replacing arbitrary `waitForTimeout` sleeps.
+  - `StructuredLogger` (`logger.ts`) with sensitive key redaction.
+  - `assertConsumerSourceStandards()` (`standards-guard.ts`) static AST/source guard blocking inline selectors in specs, direct `@playwright/test` imports, `waitForTimeout`, and missing `// step N —` Vietnamese step narratives.
+- **`@ots/playwright-mobile-ts` (`playwright-mobile-typescript`)**:
+  - `BaseScreen.step()` & `BaseMobileComponent.step()` Vietnamese reporter step wrappers.
+  - `MobileApiHelper` & `pollMobileUntil()` (`api-and-wait.ts`) for hybrid `API -> Mobile UI -> API` journeys.
+  - `assertMobileConsumerSourceStandards()` (`standards-guard.ts`) including the Mobilewright `expect(locator).toBeVisible()`-before-`toBeDisabled()` false-pass guard.
+- **`playwright-framework-java`**:
+  - `BasePage.step()` and `BaseComponent.step()` structured step wrappers.
+- **Unified AI Rules, Skills & Anti-Leak Guard**:
+  - Standardized English `.agents/rules/{ai-coding-standard,no-hardcode-config,ui-testing-standards}.md` and `.agents/skills/{explore-module,gen-automation-script,run-and-triage}/SKILL.md` across root and all consumer templates (preserving mandatory Vietnamese step narratives and 6-dimension Cross-Screen `A <-> B` mapping).
+  - Upgraded 4-layer anti-scratch & anti-credential-leak guard (`scripts/check_hygiene.py`, `.githooks/pre-commit`, `.gitignore`, `.gitlab-ci.yml`).
+
+### Changed
+- Renamed `.agents/rules/ui-mobile-testing-standards.md` to `.agents/rules/ui-testing-standards.md` and removed duplicate nested `.agents/` directories inside sub-packages.
+
+## [1.0.0] - 2026-11-29
+
+### Added
+- Initial multi-stack release of Java Web (`playwright-framework-java`), TypeScript Web (`@ots/playwright-core-ts`), TypeScript Mobile (`@ots/playwright-mobile-ts`), and consumer templates (`template-consumer-*`).

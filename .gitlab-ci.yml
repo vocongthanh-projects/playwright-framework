@@ -8,6 +8,7 @@ workflow:
 
 stages:
   - validate
+  - publish
   - notify
 
 default:
@@ -93,6 +94,91 @@ mobile-typescript-compile:
     - npm run typecheck
     - npm run lint
     - npm run build
+
+java-publish:
+  stage: publish
+  image: mcr.microsoft.com/playwright/java:v1.63.0-noble
+  timeout: 15m
+  needs:
+    - source-hygiene
+    - java-compile
+  variables:
+    MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+  cache:
+    key:
+      files:
+        - playwright-framework-java/pom.xml
+        - playwright-framework-java/.mvn/wrapper/maven-wrapper.properties
+    paths:
+      - .m2/repository/
+  before_script:
+    - chmod +x playwright-framework-java/mvnw
+  script:
+    - cd playwright-framework-java
+    - ./mvnw --batch-mode --no-transfer-progress -DskipTests -s ci_settings.xml deploy
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
+
+typescript-publish:
+  stage: publish
+  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  timeout: 15m
+  needs:
+    - source-hygiene
+    - typescript-compile
+  variables:
+    CI: "true"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key:
+      files:
+        - playwright-framework-typescript/package-lock.json
+    paths:
+      - .npm/
+  script:
+    - cd playwright-framework-typescript
+    - npm ci
+    - npm run build
+    - |
+      REGISTRY_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      AUTH_HOST="${REGISTRY_URL#http://}"
+      AUTH_HOST="${AUTH_HOST#https://}"
+      printf "@ots:registry=%s\n//%s:_authToken=%s\n" "$REGISTRY_URL" "$AUTH_HOST" "${CI_JOB_TOKEN}" > ~/.npmrc
+      npm publish --registry "$REGISTRY_URL"
+      rm -f ~/.npmrc
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
+
+mobile-typescript-publish:
+  stage: publish
+  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  timeout: 15m
+  needs:
+    - source-hygiene
+    - mobile-typescript-compile
+  variables:
+    CI: "true"
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  cache:
+    key:
+      files:
+        - playwright-mobile-typescript/package-lock.json
+    paths:
+      - .npm/
+  script:
+    - cd playwright-mobile-typescript
+    - npm ci
+    - npm run build
+    - |
+      REGISTRY_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      AUTH_HOST="${REGISTRY_URL#http://}"
+      AUTH_HOST="${AUTH_HOST#https://}"
+      printf "@ots:registry=%s\n//%s:_authToken=%s\n" "$REGISTRY_URL" "$AUTH_HOST" "${CI_JOB_TOKEN}" > ~/.npmrc
+      npm publish --registry "$REGISTRY_URL"
+      rm -f ~/.npmrc
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/'
 
 telegram-success:
   stage: notify
