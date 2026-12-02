@@ -8,15 +8,17 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath \"$(git rev-parse --show-toplevel)/.githooks\" 2>/dev/null || true",
     "test": "mobilewright test",
     "test:android": "node scripts/run-mobile.mjs android",
     "test:ios": "node scripts/run-mobile.mjs ios",
     "report": "mobilewright show-report",
-    "typecheck": "tsc --noEmit",
+    "check:standards": "node --input-type=module -e \"import { assertConsumerSourceStandards } from '@ots/playwright-mobile-ts'; assertConsumerSourceStandards({ projectRoot: process.cwd() });\"",
+    "typecheck": "tsc --noEmit && npm run check:standards",
     "lint": "eslint ."
   },
   "dependencies": {
-    "@ots/playwright-mobile-ts": "^0.1.0"
+    "@ots/playwright-mobile-ts": "^1.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

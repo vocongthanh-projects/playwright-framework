@@ -1,6 +1,26 @@
-export { BasePage } from './base-page';
+export { BaseUiObject, BaseComponent, BasePage } from './base-page';
+export { currentTestInfo, step } from './step';
+export { attachLog, logger, redactLogText, type LogLevel } from './logger';
+export { pollUntil, type PollOptions } from './wait';
+export {
+  BaseApiClient,
+  createApiFixture,
+  resolveApiProxy,
+  type ApiClientConstructor,
+  type ApiFixtureOptions,
+  type ApiFixtures,
+  type ApiProxy,
+  type ApiProxyOption,
+  type ApiRequestOptions,
+} from './api';
+export {
+  assertConsumerSourceStandards,
+  auditConsumerSourceStandards,
+  type ConsumerStandardsOptions,
+  type StandardsViolation,
+} from './standards-guard';
 export { ConfigurationError, loadEnvFiles, normalizeUiText, optionalEnv, requireEnv } from './env';
-export { test, expect } from './fixtures';
+export { test, expect, type CoreWebFixtures, type PageConstructor } from './fixtures';
 export { isStorageStateValid, saveStorageStateAtomically } from './storage-state';
 export {
   role,

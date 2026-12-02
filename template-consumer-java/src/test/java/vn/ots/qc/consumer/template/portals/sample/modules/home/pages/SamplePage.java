@@ -7,7 +7,7 @@ import vn.ots.qc.web.locator.WebLocator;
 import vn.ots.qc.web.locator.WebLocators;
 import vn.ots.qc.web.page.BasePage;
 
-/** Page Object mẫu trung lập; thay các locator bên dưới bằng định danh thật của ứng dụng. */
+/** Page Object mẫu trung lập theo chuẩn FLI; bọc từng thao tác public trong `step(...)` tiếng Việt. */
 public final class SamplePage extends BasePage {
     private static final WebLocator HEADING = WebLocator.of(
             "sample.heading", WebLocators.role(AriaRole.HEADING, "Consumer template ready"));
@@ -21,14 +21,14 @@ public final class SamplePage extends BasePage {
     }
 
     public boolean isReady() {
-        return actions.isVisible(HEADING);
+        return step("kiểm tra tiêu đề màn hình mẫu đã hiển thị", () -> actions.isVisible(HEADING));
     }
 
     public void continueFlow() {
-        actions.click(CONTINUE);
+        step("bấm nút Continue trên màn hình mẫu", () -> actions.click(CONTINUE));
     }
 
     public void shouldShowContinuedStatus() {
-        actions.shouldHaveText(STATUS, "continued");
+        step("xác nhận trạng thái chuyển sang 'continued'", () -> actions.shouldHaveText(STATUS, "continued"));
     }
 }

@@ -34,7 +34,7 @@ function activeTestInfo() {
   }
 }
 
-async function runStep<T>(title: string, body: () => Promise<T>): Promise<T> {
+export async function step<T>(title: string, body: () => Promise<T>): Promise<T> {
   if (!activeTestInfo()) {
     return body();
   }
@@ -65,7 +65,7 @@ export abstract class MobileUiScope {
   }
 
   protected step<T>(description: string, action: () => Promise<T>): Promise<T> {
-    return runStep(`${this.constructor.name}: ${description}`, action);
+    return step(`${this.constructor.name}: ${description}`, action);
   }
 
   protected byPlatform<T>(choices: Partial<Record<MobilePlatform, T>>): T {

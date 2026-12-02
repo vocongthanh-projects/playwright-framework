@@ -1,10 +1,21 @@
-import { test as base, expect } from '@ots/playwright-core-ts';
+import {
+  BaseApiClient,
+  BaseComponent,
+  BasePage,
+  BaseUiObject,
+  createApiFixture,
+  expect,
+  logger,
+  pollUntil,
+  requireEnv,
+  step,
+  test as base,
+} from '@ots/playwright-core-ts';
 import { SamplePage } from './pages/sample/home/sample-page';
 
 /**
- * Định nghĩa các Page Object fixture riêng của dự án consumer.
- * Luôn extend `test` từ `@ots/playwright-core-ts` (không import thẳng từ `@playwright/test`)
- * để spec chỉ cần nhận Page Object qua fixture mà không phải tự `new` rải rác.
+ * Cửa vào fixture duy nhất của dự án consumer theo chuẩn hợp nhất OTS + FLI.
+ * Kế thừa sẵn `createPage` và `capturedLog` từ `@ots/playwright-core-ts`.
  */
 type ConsumerFixtures = {
   samplePage: SamplePage;
@@ -16,4 +27,15 @@ export const test = base.extend<ConsumerFixtures>({
   },
 });
 
-export { expect };
+export {
+  BaseApiClient,
+  BaseComponent,
+  BasePage,
+  BaseUiObject,
+  createApiFixture,
+  expect,
+  logger,
+  pollUntil,
+  requireEnv,
+  step,
+};

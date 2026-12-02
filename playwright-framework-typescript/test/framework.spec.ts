@@ -1,8 +1,14 @@
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test, expect } from '../src/fixtures';
-import { BasePage } from '../src/base-page';
+import { BaseComponent, BasePage } from '../src/base-page';
+import { BaseApiClient, createApiFixture, resolveApiProxy } from '../src/api';
+import { logger, redactLogText } from '../src/logger';
+import { auditConsumerSourceStandards } from '../src/standards-guard';
+import { step } from '../src/step';
+import { pollUntil } from '../src/wait';
 import {
   ConfigurationError,
   loadEnvFiles,
@@ -124,5 +130,138 @@ test('saveStorageStateAtomically and isStorageStateValid enforce TTL and non-emp
     expect(isStorageStateValid(emptyFile, 60_000)).toBe(false);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+class SampleDialogComponent extends BaseComponent {
+  readonly confirmBtn = role('button', { name: 'Confirm' })(this.page);
+
+  async confirm(): Promise<void> {
+    await this.step('xác nhận hộp thoại', async () => {
+      await this.clickWhenReady(this.confirmBtn);
+    });
+  }
+}
+
+test('BaseComponent and step wrapper execute nested reporter steps cleanly', async ({ page }) => {
+  const html =
+    'data:text/html,<button onclick="document.body.dataset.confirmed=\'yes\'">Confirm</button>';
+  await page.goto(html);
+
+  const dialog = new SampleDialogComponent(page);
+  await step('step 1 — bấm nút xác nhận trên dialog', async () => {
+    await dialog.confirm();
+  });
+
+  await expect(page.locator('body')).toHaveAttribute('data-confirmed', 'yes');
+});
+
+test('createPage, redactLogText, resolveApiProxy, pollUntil, BaseApiClient, and standards guard work end-to-end', async ({
+  createPage,
+}) => {
+  // 1. createPage instantiates BasePage subclasses cleanly
+  const html = 'data:text/html,<h1>Framework contract</h1><div data-testid="marker">ok</div>';
+  const contractPage = createPage(ContractPage);
+  await contractPage.goto(html);
+  await expect(contractPage.heading).toBeVisible();
+
+  // 2. redactLogText scrubs tokens, passwords, and embedded URI credentials
+  logger.info('Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9');
+  expect(
+    redactLogText(
+      'Bearer secretToken123456 password=MyPass! https://admin:SuperSecret@db.example/app',
+    ),
+  ).toBe('Bearer <redacted> password=<redacted> https://admin:<redacted>@db.example/app');
+
+  // 3. resolveApiProxy honors precedence and explicit off/false
+  expect(
+    resolveApiProxy(undefined, {
+      API_PROXY: 'http://proxy-a:8080',
+      HTTPS_PROXY: 'http://proxy-b:8080',
+      NO_PROXY: 'localhost,127.0.0.1',
+    }),
+  ).toEqual({ server: 'http://proxy-a:8080', bypass: 'localhost,127.0.0.1' });
+  expect(resolveApiProxy(false, { API_PROXY: 'http://proxy-a:8080' })).toBeUndefined();
+  expect(resolveApiProxy(undefined, { API_PROXY: 'off' })).toBeUndefined();
+
+  // 4. pollUntil resolves as soon as predicate matches
+  let attempts = 0;
+  const settled = await pollUntil(
+    async () => {
+      attempts += 1;
+      return attempts;
+    },
+    (n) => n >= 3,
+    { timeout: 2_000, interval: 20, message: 'counter reaches 3' },
+  );
+  expect(settled).toBe(3);
+
+  // 5. BaseApiClient + local in-process HTTP server verifies Origin/Authorization headers
+  class ItemsClient extends BaseApiClient {
+    protected override readonly basePath = '/v1/items';
+    async createItem(name: string): Promise<{ id: string; origin: string; auth: string }> {
+      return this.json('post', '', { data: { name } });
+    }
+  }
+
+  const server = http.createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => {
+      chunks.push(chunk);
+    });
+    req.on('end', () => {
+      const parsed = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { name: string };
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          id: parsed.name,
+          origin: req.headers.origin,
+          auth: req.headers.authorization,
+        }),
+      );
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as import('node:net').AddressInfo;
+
+  try {
+    expect(typeof createApiFixture).toBe('function');
+    const pwReq = await (await import('@playwright/test')).request.newContext({
+      baseURL: `http://127.0.0.1:${port}`,
+      extraHTTPHeaders: { Origin: 'https://portal.example' },
+    });
+    try {
+      const client = new ItemsClient(pwReq, 'tok-xyz');
+      const created = await client.createItem('alpha');
+      expect(created).toEqual({
+        id: 'alpha',
+        origin: 'https://portal.example',
+        auth: 'Bearer tok-xyz',
+      });
+    } finally {
+      await pwReq.dispose();
+    }
+  } finally {
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  }
+
+  // 6. auditConsumerSourceStandards catches inline selectors, runner imports, missing steps, and fixed waits
+  const tmpConsumer = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-standards-guard-'));
+  try {
+    fs.mkdirSync(path.join(tmpConsumer, 'tests'), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpConsumer, 'tests', 'bad.spec.ts'),
+      `import { test } from '@playwright/test';\ntest('bad', async ({ page }) => {\n  await page.getByText('x').click();\n  await page.waitForTimeout(500);\n});\n`,
+      'utf-8',
+    );
+    const violations = auditConsumerSourceStandards({ projectRoot: tmpConsumer });
+    expect(violations.map((v) => v.rule).sort()).toEqual([
+      'missing-step-comment-in-spec',
+      'no-direct-runner-import-in-spec',
+      'no-fixed-wait-timeout',
+      'no-inline-selector-in-spec',
+    ]);
+  } finally {
+    fs.rmSync(tmpConsumer, { recursive: true, force: true });
   }
 });

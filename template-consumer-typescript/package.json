@@ -4,15 +4,17 @@
   "private": true,
   "description": "Consumer test suite template using Playwright + TypeScript and @ots/playwright-core-ts framework",
   "scripts": {
+    "prepare": "git config core.hooksPath \"$(git rev-parse --show-toplevel)/.githooks\" 2>/dev/null || true",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit",
+    "check:standards": "node -e \"require('@ots/playwright-core-ts').assertConsumerSourceStandards({ projectRoot: process.cwd() })\"",
+    "typecheck": "tsc --noEmit && npm run check:standards",
     "lint": "eslint ."
   },
   "dependencies": {
-    "@ots/playwright-core-ts": "^0.1.0"
+    "@ots/playwright-core-ts": "^1.1.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.15.0",

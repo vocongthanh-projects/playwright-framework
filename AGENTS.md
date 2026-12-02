@@ -19,5 +19,5 @@ This repository contains independent reusable Playwright automation implementati
 <!-- workspace-ai-standard -->
 ## Shared coding standard
 
-Follow `.agents/rules/ai-coding-standard.md` as the common baseline for Claude Code, Codex, and Antigravity, together with `.agents/rules/no-hardcode-config.md` and `.agents/rules/ui-mobile-testing-standards.md`. Also follow applicable project rules in `.agents/AGENTS.md`, `.agents/rules/`, and deeper `AGENTS.md` files.
+Follow `.agents/rules/ai-coding-standard.md` as the common baseline for Claude Code, Codex, and Antigravity, together with `.agents/rules/no-hardcode-config.md` and `.agents/rules/ui-testing-standards.md`. Also follow applicable project rules in `.agents/AGENTS.md`, `.agents/rules/`, and deeper `AGENTS.md` files.
 <!-- workspace-ai-standard -->

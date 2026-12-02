@@ -9,8 +9,8 @@ import {
 import { ConfirmSheet } from '../../../components/sample/home/confirm-sheet.js';
 
 /**
- * Screen Object mẫu trung lập minh hoạ cách kế thừa `BaseScreen`, lồng `BaseMobileComponent`
- * và dùng `dynamicLocator` / `platformLocator` tách biệt Android–iOS mà không gắn selector sản phẩm thật.
+ * Screen Object mẫu trung lập minh hoạ cách kế thừa `BaseScreen`, bọc `this.step` tiếng Việt,
+ * lồng `BaseMobileComponent` và dùng `dynamicLocator` / `platformLocator` tách biệt Android–iOS.
  */
 export class SampleHomeScreen extends BaseScreen {
   readonly title = text('Sample Mobile Application')(this.screen);
@@ -35,12 +35,16 @@ export class SampleHomeScreen extends BaseScreen {
   );
 
   async waitUntilLoaded(): Promise<void> {
-    await expect(this.title).toBeVisible();
+    await this.step('chờ màn hình chính ứng dụng mẫu tải xong', async () => {
+      await expect(this.title).toBeVisible();
+    });
   }
 
   async submitCredentials(account: string, passcode: string): Promise<void> {
-    await this.fill(this.accountField, account, { verify: true });
-    await this.fillSensitive(this.passcodeField, passcode);
-    await this.tap(this.submitButton);
+    await this.step(`nhập thông tin tài khoản "${account}" và bấm gửi`, async () => {
+      await this.fill(this.accountField, account, { verify: true });
+      await this.fillSensitive(this.passcodeField, passcode);
+      await this.tap(this.submitButton);
+    });
   }
 }

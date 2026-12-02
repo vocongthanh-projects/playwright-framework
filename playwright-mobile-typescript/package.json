@@ -1,8 +1,8 @@
 {
   "name": "@ots/playwright-mobile-ts",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Reusable Mobile Playwright (Mobilewright + Playwright Test) TypeScript automation framework — BaseScreen, BaseMobileComponent, cross-platform locators, safe gestures, app lifecycle, evidence redaction, and fixtures.",
+  "description": "Reusable Mobile Playwright (Mobilewright + Playwright Test) TypeScript automation framework \u2014 BaseScreen, BaseMobileComponent, cross-platform locators, safe gestures, app lifecycle, evidence redaction, and fixtures.",
   "repository": {
     "type": "git",
     "url": "https://github.com/vocongthanh247/playwright-framework.git",

@@ -58,7 +58,22 @@ export {
   type DialogHandlingOptions,
 } from './interactions.js';
 
-export { MobileUiScope, BaseScreen, BaseMobileComponent } from './base-screen.js';
+export { step, MobileUiScope, BaseScreen, BaseMobileComponent } from './base-screen.js';
+
+export {
+  BaseApiClient,
+  createApiFixture,
+  pollUntil,
+  redactLogText,
+  resolveApiProxy,
+  type ApiClientConstructor,
+  type ApiFixtureOptions,
+  type ApiFixtures,
+  type ApiProxy,
+  type ApiProxyOption,
+  type ApiRequestOptions,
+  type PollOptions,
+} from './api-and-wait.js';
 
 export {
   DeviceStateStore,
@@ -88,6 +103,13 @@ export {
   type MobileTimeoutsConfig,
   type MobileConfigOptions,
 } from './config.js';
+
+export {
+  assertConsumerSourceStandards,
+  auditConsumerSourceStandards,
+  type ConsumerStandardsOptions,
+  type StandardsViolation,
+} from './standards-guard.js';
 
 export {
   test,
