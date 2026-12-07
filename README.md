@@ -220,3 +220,12 @@ After cloning, enable the repository Git hooks once:
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Consumer CI/CD standard
+
+Consumer monorepos (`ui-ag270`, `api-ag270`, and new scaffolds) share one CI/CD convention via `scripts/generate_ci.py`:
+
+- **Per-target jobs:** `generate_ci.py` emits one verify job per module/portal/workflow (`ui-g-connect-verify`, `portal-gconnect-verify`, etc.) on `schedule`, `web`, or shared-core changes, and diff-selects only changed targets on push/MR.
+- **Explicit target override (`TARGET_MODULES` / `[ci:<target>]`):** set `TARGET_MODULES` / `TARGET_PORTAL` / `CI_MODULES` (e.g. `git push -o ci.variable="TARGET_MODULES=gconnect"`) or include `[ci:gconnect]` (or `[ci:gconnect,chatbox]`) in the commit message to run only matching targets even when multiple folders changed.
+- **Runner isolation & staggered schedules:** shared-environment suites (e.g. G-Connect QC) use `resource_group: gconnect-dev` plus a host-level `fcntl.flock` lock across UI/API repos on `macmini`, with staggered nightly schedules (`02:00` API, `02:30` UI `Asia/Ho_Chi_Minh`).
+- **Package access & notifications:** when `Limit CI_JOB_TOKEN access` is enabled or pipelines are triggered by a project bot, ensure the triggering identity or allowlist has read access to the framework package registry, and set `GITLAB_TOKEN` + `TELEGRAM_CHAT_GITLAB_OTS_FLI` / `TELEGRAM_THREAD_CI_FAILURES` for accurate Telegram routing.

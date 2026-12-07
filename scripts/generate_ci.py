@@ -9,12 +9,39 @@ Sinh GitLab Child Pipeline (`generated-ci.yml`) theo chuẩn Monorepo quốc t�
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_FILE = ROOT / "generated-ci.yml"
 ZERO_SHA = "0" * 40
+CI_DIRECTIVE_RE = re.compile(r"\[ci:([^\]]+)\]", re.I)
+
+
+def _norm(val: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", val.lower())
+
+
+def requested_targets() -> list[str]:
+    """Read explicit module filters from TARGET_MODULES/TARGET_PORTAL/CI_MODULES or [ci:...] in commit message."""
+    for env_key in ("TARGET_MODULES", "TARGET_PORTAL", "CI_MODULES"):
+        raw = os.environ.get(env_key, "").strip()
+        if raw:
+            return [_norm(p) for p in raw.split(",") if _norm(p)]
+
+    msg = os.environ.get("CI_COMMIT_MESSAGE", "")
+    if not msg:
+        try:
+            msg = subprocess.check_output(
+                ["git", "log", "-1", "--pretty=%B"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
+            )
+        except subprocess.CalledProcessError:
+            msg = ""
+    matches = CI_DIRECTIVE_RE.findall(msg)
+    if matches:
+        return [_norm(p) for raw in matches for p in raw.split(",") if _norm(p)]
+    return []
 
 
 def discover_modules() -> list[tuple[str, str, str]]:
@@ -107,16 +134,27 @@ def render_job(rel_dir: str, surface_key: str, kind: str) -> str:
 
 def main() -> None:
     modules = discover_modules()
-    diff = changed_files()
-
-    if diff is None:
-        selected = modules
-    else:
+    explicit = requested_targets()
+    if explicit:
         selected = [
             (rel_dir, surface_key, kind)
             for rel_dir, surface_key, kind in modules
-            if rel_dir == "." or any(path.startswith(f"{rel_dir}/") for path in diff)
+            if any(
+                tok in _norm(Path(rel_dir).name if rel_dir != "." else ROOT.name)
+                or tok in _norm(surface_key)
+                for tok in explicit
+            )
         ]
+    else:
+        diff = changed_files()
+        if diff is None:
+            selected = modules
+        else:
+            selected = [
+                (rel_dir, surface_key, kind)
+                for rel_dir, surface_key, kind in modules
+                if rel_dir == "." or any(path.startswith(f"{rel_dir}/") for path in diff)
+            ]
 
     lines = ["stages:", "  - verify", ""]
     if not selected:
