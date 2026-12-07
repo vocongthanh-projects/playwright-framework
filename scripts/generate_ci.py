@@ -97,13 +97,18 @@ def render_job(rel_dir: str, surface_key: str, kind: str) -> str:
 
     return f"""{job_name}:
   stage: verify
+  interruptible: true
   tags:
     - macmini
-{resource_block}  before_script:
+{resource_block}  cache:
+    key: "{name_prefix}-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "{report_prefix}node_modules/"
+  before_script:
     - export PATH="/opt/homebrew/bin:$PATH"
     - export GITLAB_TOKEN="${{GITLAB_TOKEN:-$CI_JOB_TOKEN}}"
   script:
-{cd_line}    - npm ci
+{cd_line}    - if [ -f package-lock.json ]; then npm ci --prefer-offline --no-audit --no-fund; else npm install --prefer-offline --no-audit --no-fund; fi
     - npm run typecheck
     - npx playwright test
   after_script:
