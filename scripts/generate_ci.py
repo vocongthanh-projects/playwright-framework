@@ -127,21 +127,6 @@ def render_job(rel_dir: str, surface_key: str, kind: str) -> str:
     - npx playwright test --retries=1
   after_script:
     - export PATH="/opt/homebrew/bin:$PATH"
-    - BRIDGE_DIR="${{QA_TRIAGE_BRIDGE_DIR:-/Users/Shared/qa-plane-bridge}}"
-    - DATA_DIR="${{QA_TRIAGE_DATA_DIR:-/Users/Shared/qa-triage}}"
-    - |
-      if [ -f "$BRIDGE_DIR/dist/triage.js" ] && [ -f "{report_prefix}playwright-report/results.json" ]; then
-        node --input-type=module -e '
-          import {{ parsePlaywrightJsonReport }} from "'"$BRIDGE_DIR"'/dist/parsers/playwright-json.js";
-          import {{ ingestRunsIntoTriage }} from "'"$BRIDGE_DIR"'/dist/triage.js";
-          const run = parsePlaywrightJsonReport("{surface_key}", {{ type: "{kind}", framework: "framework-playwright", root: ".", rules: [], verifyCmd: "", runCmd: "", reportFormat: "playwright-json", reportPath: "playwright-report/results.json" }}, "{report_prefix}playwright-report/results.json");
-          ingestRunsIntoTriage("'"$DATA_DIR"'/triage-store.json", "'"$DATA_DIR"'/index.html", [run], {{
-            branch: process.env.CI_COMMIT_REF_NAME,
-            commitSha: process.env.CI_COMMIT_SHA,
-            pipelineUrl: process.env.CI_PIPELINE_URL
-          }});
-        ' || true
-      fi
   artifacts:
     when: always
     paths:
