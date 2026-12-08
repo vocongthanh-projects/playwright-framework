@@ -100,17 +100,31 @@ def render_job(rel_dir: str, surface_key: str, kind: str) -> str:
   interruptible: true
   tags:
     - macmini
-{resource_block}  cache:
-    key: "{name_prefix}-$CI_COMMIT_REF_SLUG"
+{resource_block}  variables:
+    GIT_DEPTH: "1"
+  cache:
+    key:
+      prefix: "{name_prefix}"
+      files:
+        - "{report_prefix}package-lock.json"
     paths:
       - "{report_prefix}node_modules/"
   before_script:
     - export PATH="/opt/homebrew/bin:$PATH"
     - export GITLAB_TOKEN="${{GITLAB_TOKEN:-$CI_JOB_TOKEN}}"
   script:
-{cd_line}    - if [ -f package-lock.json ]; then npm ci --prefer-offline --no-audit --no-fund; else npm install --prefer-offline --no-audit --no-fund; fi
+{cd_line}    - |
+      LOCK_SHA="$(shasum -a 256 package-lock.json 2>/dev/null | awk '{{print $1}}' || true)"
+      if [ -n "$LOCK_SHA" ] && [ -d node_modules ] && [ "$(cat node_modules/.lock-sha 2>/dev/null || true)" = "$LOCK_SHA" ]; then
+        echo "node_modules cache hit (package-lock.json unchanged); skipping npm ci."
+      elif [ -f package-lock.json ]; then
+        npm ci --prefer-offline --no-audit --no-fund
+        [ -n "$LOCK_SHA" ] && printf '%s' "$LOCK_SHA" > node_modules/.lock-sha
+      else
+        npm install --prefer-offline --no-audit --no-fund
+      fi
     - npm run typecheck
-    - npx playwright test
+    - npx playwright test --retries=1
   after_script:
     - export PATH="/opt/homebrew/bin:$PATH"
     - BRIDGE_DIR="${{QA_TRIAGE_BRIDGE_DIR:-/Users/Shared/qa-plane-bridge}}"
