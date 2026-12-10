@@ -4,6 +4,17 @@ All notable changes to `framework-playwright` (`@ots/playwright-core-ts`, `@ots/
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-10
+
+### Added
+- **`captureDownloadedFile()` & `parseCsvRows()` (`@ots/playwright-core-ts/download.ts`)**: Shared browser download capture and content parser verifying non-empty bytes, UTF-8/BOM integrity (zero `\uFFFD` mojibake), `.xlsx` ZIP/PK magic bytes, RFC-4180 CSV headers/rows, and JSON payloads.
+- **Updated AI Rules & Skills**:
+  - `ai-coding-standard.md` & `run-and-triage/SKILL.md`: Added **Sequential Cross-Layer Execution & Worker Isolation** rule (never run API and UI test suites concurrently against the same shared environment; scale workers only within a single suite/layer).
+  - `ui-testing-standards.md`: Added **Export / Download Content Verification** rule forbidding filename-only export checks and requiring real content + zero-secret-leak assertions.
+
+### Consumer Upgrade Notes
+- Update `@ots/playwright-core-ts` to `^1.5.0` and use `captureDownloadedFile` / `parseCsvRows` in Page Objects for Export / Download tests.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added

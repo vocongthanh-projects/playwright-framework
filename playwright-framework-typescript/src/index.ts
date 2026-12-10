@@ -29,6 +29,12 @@ export { ConfigurationError, loadEnvFiles, normalizeUiText, optionalEnv, require
 export { test, expect, type CoreWebFixtures, type PageConstructor } from './fixtures';
 export { isStorageStateValid, saveStorageStateAtomically } from './storage-state';
 export {
+  captureDownloadedFile,
+  parseCsvRows,
+  type CaptureExportOptions,
+  type DownloadedExportFile,
+} from './download';
+export {
   role,
   label,
   text,

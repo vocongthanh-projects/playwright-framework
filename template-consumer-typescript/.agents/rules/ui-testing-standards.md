@@ -15,6 +15,8 @@ description: Standards for Web & Mobile UI automation — assertion integrity, P
 - **Before – Action – After & List ↔ Detail Consistency**:
   - For state-mutating flows (Create, Update, Approve, Delete), verify precondition state, perform the UI action, and assert post-condition state.
   - Entity status/labels shown in a **List/Table/Card view** and its **Detail view/screen** must match 100%; any mismatch is a synchronization/caching bug and must fail the test.
+- **Export / Download Content Verification (No Filename-Only False Passes)**:
+  - For every **Export / Kết xuất** action (`CSV`, `XLSX`, `JSON`), never stop at checking `download.suggestedFilename()` or file extension alone. Always read and parse the downloaded file via the shared helper (`captureDownloadedFile` / `parseCsvRows` from `@ots/playwright-core-ts`), verifying: (1) non-empty `sizeBytes > 0`, (2) valid UTF-8 encoding (BOM-safe, zero `\uFFFD` mojibake) or valid ZIP/PK header for `.xlsx`, (3) real headers and data rows reconciling with visible UI filters/KPIs, and (4) zero raw secret/token leakage on credential or config exports.
 
 ## 2. Page / Screen / Component Ownership, Reuse & Locator Contract
 - **Single Runner Seam, Reuse-Before-Create & Zero Inline Selectors**:

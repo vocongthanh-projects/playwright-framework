@@ -3,6 +3,11 @@
 All notable changes to `@ots/playwright-core-ts` are documented in this file.
 Adheres to [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-10
+
+### Added
+- **`captureDownloadedFile()` & `parseCsvRows()` (`download.ts`)**: Exported from the package root for verifying downloaded CSV, JSON, and XLSX files (size > 0, UTF-8/BOM integrity, RFC-4180 CSV parsing, and ZIP/PK header validation).
+
 ## [1.4.0] - 2026-12-02
 
 ### Added
